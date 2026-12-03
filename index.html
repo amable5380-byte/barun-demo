@@ -42,7 +42,25 @@
   .file input{display:none}
   .legend{font-size:13px;color:var(--sub);line-height:1.7}
   .scroll{overflow-x:auto}
-  @media (max-width:600px){.hero .big{font-size:30px}}
+  @media (max-width:640px){
+    .hero .big{font-size:30px}
+    .scroll{overflow-x:visible}
+    table thead{display:none}
+    table,tbody,tfoot,tr,td{display:block;width:100%}
+    tbody tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:#fff}
+    tbody td{display:flex;justify-content:space-between;align-items:center;border:none;padding:5px 0;text-align:right}
+    tbody td::before{content:attr(data-l);color:var(--sub);font-size:13px;text-align:left;margin-right:10px}
+    tbody td:first-child input.name{width:100%;font-weight:700;font-size:15px;background:transparent;padding-left:0}
+    tbody td:first-child::before{display:none}
+    td input{width:150px}
+    .bar{flex:0 0 150px}
+    tbody td:last-child{justify-content:flex-end}
+    tbody td:last-child::before{display:none}
+    tfoot tr{border-top:2px solid var(--ink);padding:6px 10px}
+    tfoot td{display:flex;justify-content:space-between;border:none;padding:4px 0}
+    tfoot td:empty{display:none}
+    tfoot td::before{content:attr(data-l);color:var(--sub);font-weight:600}
+  }
 </style>
 </head>
 <body>
@@ -68,7 +86,7 @@
     <table>
       <thead><tr><th>비목</th><th>계약금액</th><th>집행금액</th><th>증빙 미비</th><th>집행률</th><th>집행 vs 기간</th><th>상태</th><th>예상 반납</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
-      <tfoot><tr><td>합계</td><td id="sumC"></td><td id="sumE"></td><td id="sumM"></td><td id="sumR"></td><td></td><td></td><td id="sumRet" class="ret"></td><td></td></tr></tfoot>
+      <tfoot><tr><td><b>합계</b></td><td id="sumC" data-l="계약금액"></td><td id="sumE" data-l="집행금액"></td><td id="sumM" data-l="증빙 미비"></td><td id="sumR" data-l="집행률"></td><td></td><td></td><td id="sumRet" class="ret" data-l="예상 반납"></td><td></td></tr></tfoot>
     </table>
     <div class="tools">
       <button id="add">+ 행 추가</button>
@@ -141,14 +159,14 @@ function render(){
     const color = cls==="r"?"var(--red)":cls==="y"?"var(--yellow)":cls==="p"?"var(--purple)":"var(--green)";
     const tr=document.createElement("tr");
     tr.innerHTML=`
-      <td><input class="name" data-i="${i}" data-k="0" value="${name}"></td>
-      <td><input data-i="${i}" data-k="1" value="${won(c)}"></td>
-      <td><input data-i="${i}" data-k="2" value="${won(e)}"></td>
-      <td><input data-i="${i}" data-k="3" value="${won(m)}"></td>
-      <td>${pct(r)}</td>
-      <td><div class="bar"><i style="width:${Math.min(r,1)*100}%;background:${color}"></i><s style="left:${p*100}%"></s></div></td>
-      <td><span class="dot ${cls}">${lab}</span></td>
-      <td class="ret" title="미집행 예상 ${won(unspent)} + 증빙 미비 ${won(m)}">${won(ret)}</td>
+      <td data-l="비목"><input class="name" data-i="${i}" data-k="0" value="${name}"></td>
+      <td data-l="계약금액"><input inputmode="numeric" data-i="${i}" data-k="1" value="${won(c)}"></td>
+      <td data-l="집행금액"><input inputmode="numeric" data-i="${i}" data-k="2" value="${won(e)}"></td>
+      <td data-l="증빙 미비"><input inputmode="numeric" data-i="${i}" data-k="3" value="${won(m)}"></td>
+      <td data-l="집행률">${pct(r)}</td>
+      <td data-l="집행 vs 기간"><div class="bar"><i style="width:${Math.min(r,1)*100}%;background:${color}"></i><s style="left:${p*100}%"></s></div></td>
+      <td data-l="상태"><span class="dot ${cls}">${lab}</span></td>
+      <td data-l="예상 반납" class="ret" title="미집행 예상 ${won(unspent)} + 증빙 미비 ${won(m)}">${won(ret)}</td>
       <td><button data-del="${i}" title="삭제">×</button></td>`;
     tb.appendChild(tr);
   });
