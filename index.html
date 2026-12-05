@@ -42,6 +42,230 @@
   .file input{display:none}
   .legend{font-size:13px;color:var(--sub);line-height:1.7}
   .scroll{overflow-x:auto}
+  .fb{display:flex;align-items:center;justify-content:center;min-height:52px;margin:12px 0;padding:12px 20px;border-radius:12px;background:#ff7a00;color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 2px 6px rgba(255,122,0,.35)}
+  .fb:hover{background:#e86d00}
+  .fb:active{transform:translateY(1px)}
+  @media (min-width:641px){.fb{display:inline-flex}}
+  @media (max-width:640px){
+    .hero .big{font-size:30px}
+    .scroll{overflow-x:visible}
+    table thead{display:none}
+    table,tbody,tfoot,tr,td{display:block;width:100%}
+    tbody tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:#fff}
+    tbody td{display:flex;justify-content:space-between;align-items:center;border:none;padding:5px 0;text-align:right}
+    tbody td::before{content:attr(data-l);color:var(--sub);font-size:13px;text-align:left;margin-right:10px}
+    tbody td:first-child input.name{width:100%;font-weight:700;font-size:15px;background:transparent;padding-left:0}
+    tbody td:first-child::before{display:none}
+    td input{width:150px}
+    .bar{flex:0 0 150px}
+    tbody td:last-child{justify-content:flex-end}
+    tbody td:last-child::before{display:none}
+    tfoot tr{border-top:2px solid var(--ink);padding:6px 10px}
+    tfoot td{display:flex;justify-content:space-between;border:none;padding:4px 0}
+    tfoot td:empty{display:none}
+    tfoot td::before{content:attr(data-l);color:var(--sub);font-weight:600}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>바른현장</h1><span class="tag">CM·감리 현장 직접경비, 준공 전에 반납 위험 미리 보기 (가상 데이터)</span></header>
+
+  <div class="hero">
+    <div class="label">지금 이대로 준공하면, 예상 반납액</div>
+    <div class="big"><b id="total">0</b> 만원</div>
+    <div class="split" id="split"></div>
+  </div>
+
+  <a class="fb" href="https://docs.google.com/forms/d/e/1FAIpQLSeSNB7hTKta2KmKqA-zhTAGntPthcCXoynUFjldMmmDhnKmsQ/viewform" target="_blank" rel="noopener">써 보신 소감 남기기 (1분)</a>
+
+  <div class="card">
+    <div class="period">
+      <label>과업 착수월 <input type="month" id="start" value="2025-06"></label>
+      <label>준공 예정월 <input type="month" id="end" value="2027-05"></label>
+      <label>기준월(자료 마감) <input type="month" id="asof" value="2026-11"></label>
+      <div class="prog">기간 경과율 <b id="prog">-</b> <span class="tag" id="months"></span></div>
+    </div>
+  </div>
+
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>비목</th><th>계약금액</th><th>집행금액</th><th>증빙 미비</th><th>집행률</th><th>집행 vs 기간</th><th>상태</th><th>예상 반납</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr><td><b>합계</b></td><td id="sumC" data-l="계약금액"></td><td id="sumE" data-l="집행금액"></td><td id="sumM" data-l="증빙 미비"></td><td id="sumR" data-l="집행률"></td><td></td><td></td><td id="sumRet" class="ret" data-l="예상 반납"></td><td></td></tr></tfoot>
+    </table>
+    <div class="tools">
+      <button id="add">+ 행 추가</button>
+      <label class="file">CSV 불러오기<input type="file" id="csv" accept=".csv,text/csv"></label>
+      <button id="down">CSV 내려받기</button>
+      <button id="reset">예시로 되돌리기</button>
+    </div>
+  </div>
+
+  <div class="card legend">
+    <b>읽는 법</b><br>
+    · 기간 경과율 = 경과 계월수 ÷ 전체 계월수 (착수월·기준월 포함)<br>
+    · 집행률 = 집행금액 ÷ 계약금액. 막대의 검은 선이 기간 경과율입니다.<br>
+    · 상태: 집행률이 기간보다 <b style="color:var(--red)">10%p 이상 늦으면 빨강</b>, <b style="color:#b07a00">5~10%p 늦으면 노랑</b>, 그 외 <b style="color:var(--green)">초록</b>, 계약 초과는 <b style="color:var(--purple)">보라</b>(총액 내 비목 조정 협의 대상)<br>
+    · 예상 반납 = ① 지금 속도로 쓰면 남을 돈 (계약 − 집행 ÷ 경과율, 0 미만은 0) + ② 증빙 미비 금액<br>
+    · 숫자는 모두 가상입니다. 실제 정산은 발주처 정산기준과 검증 결과에 따릅니다.
+  </div>
+
+  <a class="fb" href="https://docs.google.com/forms/d/e/1FAIpQLSeSNB7hTKta2KmKqA-zhTAGntPthcCXoynUFjldMmmDhnKmsQ/viewform" target="_blank" rel="noopener">써 보신 소감 남기기 (1분)</a>
+</div>
+
+<script>
+const SAMPLE = [
+  ["현장주재비",120000000,86000000,6500000],
+  ["현지사무원비",20000000,15000000,0],
+  ["도서인쇄비",4000000,600000,0],
+  ["출장여비",8000000,2100000,0],
+  ["현지차량운행비",15000000,12600000,0],
+  ["현장운영경비",10000000,6700000,400000]
+];
+let data = JSON.parse(JSON.stringify(SAMPLE));
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString("ko-KR");
+const man = n => (Math.round(n/10000)).toLocaleString("ko-KR");
+const pct = x => (x*100).toFixed(1)+"%";
+const num = v => Number(String(v).replace(/[^0-9.-]/g,"")) || 0;
+
+function monthsBetween(a,b){ // inclusive
+  const [ay,am]=a.split("-").map(Number),[by,bm]=b.split("-").map(Number);
+  return (by-ay)*12+(bm-am)+1;
+}
+function progress(){
+  const s=$("start").value,e=$("end").value,a=$("asof").value;
+  if(!s||!e||!a) return {p:0,total:0,el:0};
+  const total=monthsBetween(s,e); let el=monthsBetween(s,a);
+  el=Math.max(0,Math.min(el,total));
+  return {p: total>0? el/total:0, total, el};
+}
+function judge(c,e,p){
+  if(c<=0) return ["-",""];
+  const r=e/c;
+  if(r>1) return ["계약 초과","p"];
+  const gap=(r-p)*100;
+  if(gap<=-10) return ["빨강","r"];
+  if(gap<=-5) return ["노랑","y"];
+  return ["초록","g"];
+}
+function render(){
+  const {p,total,el}=progress();
+  $("prog").textContent=pct(p);
+  $("months").textContent=`(${el} / ${total}개월)`;
+  const tb=$("rows"); tb.innerHTML="";
+  let sc=0,se=0,sm=0,sUn=0;
+  data.forEach((row,i)=>{
+    const [name,c,e,m]=row;
+    const r=c>0? e/c:0;
+    const [lab,cls]=judge(c,e,p);
+    const projected = p>0? e/p : 0;
+    const unspent = Math.max(0, c - projected);
+    const ret = unspent + m;
+    sc+=c; se+=e; sm+=m; sUn+=unspent;
+    const color = cls==="r"?"var(--red)":cls==="y"?"var(--yellow)":cls==="p"?"var(--purple)":"var(--green)";
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td data-l="비목"><input class="name" data-i="${i}" data-k="0" value="${name}"></td>
+      <td data-l="계약금액"><input inputmode="numeric" data-i="${i}" data-k="1" value="${won(c)}"></td>
+      <td data-l="집행금액"><input inputmode="numeric" data-i="${i}" data-k="2" value="${won(e)}"></td>
+      <td data-l="증빙 미비"><input inputmode="numeric" data-i="${i}" data-k="3" value="${won(m)}"></td>
+      <td data-l="집행률">${pct(r)}</td>
+      <td data-l="집행 vs 기간"><div class="bar"><i style="width:${Math.min(r,1)*100}%;background:${color}"></i><s style="left:${p*100}%"></s></div></td>
+      <td data-l="상태"><span class="dot ${cls}">${lab}</span></td>
+      <td data-l="예상 반납" class="ret" title="미집행 예상 ${won(unspent)} + 증빙 미비 ${won(m)}">${won(ret)}</td>
+      <td><button data-del="${i}" title="삭제">×</button></td>`;
+    tb.appendChild(tr);
+  });
+  $("sumC").textContent=won(sc); $("sumE").textContent=won(se); $("sumM").textContent=won(sm);
+  $("sumR").textContent= sc>0? pct(se/sc):"-";
+  $("sumRet").textContent=won(sUn+sm);
+  $("total").textContent=man(sUn+sm);
+  $("split").textContent=`① 지금 속도면 못 쓰고 남을 돈 ${man(sUn)}만원 + ② 증빙이 없어 인정 못 받을 돈 ${man(sm)}만원`;
+}
+document.addEventListener("change",ev=>{
+  const t=ev.target;
+  if(t.dataset && t.dataset.i!==undefined){
+    const i=+t.dataset.i,k=+t.dataset.k;
+    data[i][k]= k===0? t.value : num(t.value);
+    render();
+  }
+  if(["start","end","asof"].includes(t.id)) render();
+});
+document.addEventListener("click",ev=>{
+  const d=ev.target.dataset&&ev.target.dataset.del;
+  if(d!==undefined){ data.splice(+d,1); render(); }
+});
+$("add").onclick=()=>{data.push(["새 비목",0,0,0]);render();};
+$("reset").onclick=()=>{data=JSON.parse(JSON.stringify(SAMPLE));render();};
+$("csv").onchange=async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const text=(await f.text()).replace(/^\ufeff/,"");
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  const rows=[];
+  lines.forEach((l,idx)=>{
+    const cols=l.split(",");
+    if(idx===0 && isNaN(num(cols[1])) || (idx===0 && /계약/.test(l))) return;
+    rows.push([cols[0].trim(), num(cols[1]), num(cols[2]), num(cols[3]||0)]);
+  });
+  if(rows.length){data=rows;render();}
+  ev.target.value="";
+};
+$("down").onclick=()=>{
+  const out="\ufeff비목,계약금액,집행금액,증빙미비금액\n"+data.map(r=>r.join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([out],{type:"text/csv"}));
+  a.download="바른현장_직접경비.csv"; a.click();
+};
+render();
+</script>
+</body>
+</html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바른현장 · 직접경비 반납 미리보기</title>
+<style>
+  :root{--red:#d93025;--yellow:#f2a600;--green:#188038;--purple:#7b1fa2;--ink:#1f2328;--sub:#59636e;--line:#e4e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#f6f7f9}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+  header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0}
+  .tag{color:var(--sub);font-size:14px}
+  .hero{margin:16px 0;padding:22px;border-radius:14px;background:#1f2328;color:#fff}
+  .hero .label{font-size:15px;opacity:.85}
+  .hero .big{font-size:40px;font-weight:800;margin:6px 0}
+  .hero .big b{color:#ffb4a9}
+  .hero .split{font-size:14px;opacity:.85}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+  .period{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+  .period label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+  input[type=month]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+  .prog{font-size:15px}
+  .prog b{font-size:18px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{background:#fafbfc;color:var(--sub);font-weight:600;font-size:13px}
+  td:first-child,th:first-child{text-align:left}
+  td input{width:120px;text-align:right;font:inherit;border:1px solid transparent;border-radius:6px;padding:4px 6px;background:#f6f7f9}
+  td input.name{width:120px;text-align:left}
+  td input:focus{outline:none;border-color:#8ab4f8;background:#fff}
+  .dot{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700}
+  .r{background:var(--red)}.y{background:var(--yellow)}.g{background:var(--green)}.p{background:var(--purple)}
+  .ret{font-weight:700}
+  tfoot td{font-weight:800;background:#fafbfc}
+  .bar{position:relative;height:8px;background:#eef0f3;border-radius:4px;min-width:90px}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+  .bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1f2328}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  button,.file{font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .file input{display:none}
+  .legend{font-size:13px;color:var(--sub);line-height:1.7}
+  .scroll{overflow-x:auto}
   @media (max-width:640px){
     .hero .big{font-size:30px}
     .scroll{overflow-x:visible}
