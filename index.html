@@ -52,7 +52,9 @@
   .sites button.on{background:#1f2328;color:#fff;border-color:#1f2328}
   tr.has-rx td{border-bottom:none}
   tr.rx td{text-align:left;white-space:normal;word-break:keep-all;color:#6b737c;font-size:12.5px;padding:0 8px 10px 16px}
+  .howto{list-style:none;margin:-4px 0 4px;padding:0 4px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub);word-break:keep-all}
   @media (max-width:640px){
+    .howto{flex-direction:column;gap:3px}
     tbody tr.has-rx{margin-bottom:0;border-bottom:none;border-radius:10px 10px 0 0}
     tbody tr.rx{border-top:none;border-radius:0 0 10px 10px;margin-top:0;padding:0 10px 10px}
     tbody tr.rx td{display:block;text-align:left;padding:2px 0 0;font-size:13px}
@@ -81,13 +83,15 @@
 </head>
 <body>
 <div class="wrap">
-  <header><h1>바른현장</h1><span class="tag">CM·감리 현장 직접경비, 준공 전에 반납 위험 미리 보기 (가상 데이터)</span></header>
+  <header><h1>바른현장</h1><span class="tag">CM·감리 현장 직접경비, 준공 때 돌려주기 전에 미리 봅니다 (가상 데이터)</span></header>
 
   <div class="hero">
     <div class="label">지금 이대로 준공하면, 예상 반납액</div>
     <div class="big"><b id="total">0</b> 만원</div>
     <div class="split" id="split"></div>
   </div>
+
+  <ol class="howto"><li>① 예시 현장을 고르거나 금액을 직접 고쳐 보세요</li><li>② 기준월을 뒤로 옮기면 반납액이 커집니다</li><li>③ 빨강 비목의 처방을 확인하세요</li></ol>
 
   <a class="fb" href="https://docs.google.com/forms/d/e/1FAIpQLSeSNB7hTKta2KmKqA-zhTAGntPthcCXoynUFjldMmmDhnKmsQ/viewform" target="_blank" rel="noopener">써 보신 소감 남기기 (1분)</a>
 
