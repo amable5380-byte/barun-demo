@@ -46,7 +46,13 @@
   .fb:hover{background:#e86d00}
   .fb:active{transform:translateY(1px)}
   @media (min-width:641px){.fb{display:inline-flex}}
+  .sites{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .sites-t{font-size:13px;color:var(--sub);font-weight:700;margin-right:2px}
+  .sites button{min-height:40px;padding:8px 14px;font-size:14px;font-weight:700}
+  .sites button.on{background:#1f2328;color:#fff;border-color:#1f2328}
   @media (max-width:640px){
+    .sites-t{width:100%}
+    .sites button{flex:1 1 0;padding:8px 6px}
     .hero .big{font-size:30px}
     .scroll{overflow-x:visible}
     table thead{display:none}
@@ -80,6 +86,7 @@
   <a class="fb" href="https://docs.google.com/forms/d/e/1FAIpQLSeSNB7hTKta2KmKqA-zhTAGntPthcCXoynUFjldMmmDhnKmsQ/viewform" target="_blank" rel="noopener">써 보신 소감 남기기 (1분)</a>
 
   <div class="card">
+    <div class="sites"><span class="sites-t">예시 현장</span><button data-site="A">A 준공 임박</button><button data-site="B" class="on">B 중간 점검</button><button data-site="C">C 초기 정상</button></div>
     <div class="period">
       <label>과업 착수월 <input type="month" id="start" value="2025-06"></label>
       <label>준공 예정월 <input type="month" id="end" value="2027-05"></label>
@@ -115,14 +122,34 @@
 </div>
 
 <script>
-const SAMPLE = [
-  ["현장주재비",120000000,86000000,6500000],
-  ["현지사무원비",20000000,15000000,0],
-  ["도서인쇄비",4000000,600000,0],
-  ["출장여비",8000000,2100000,0],
-  ["현지차량운행비",15000000,12600000,0],
-  ["현장운영경비",10000000,6700000,400000]
-];
+const SITES = {
+  A: {label:"A 준공 임박", start:"2025-01", end:"2026-12", asof:"2026-11", rows:[
+    ["현장주재비",120000000,98000000,8000000],
+    ["현지사무원비",20000000,19000000,0],
+    ["도서인쇄비",4000000,1800000,0],
+    ["출장여비",8000000,5200000,0],
+    ["현지차량운행비",15000000,14600000,1200000],
+    ["현장운영경비",10000000,8800000,1500000]
+  ]},
+  B: {label:"B 중간 점검", start:"2025-06", end:"2027-05", asof:"2026-11", rows:[
+    ["현장주재비",120000000,86000000,6500000],
+    ["현지사무원비",20000000,15000000,0],
+    ["도서인쇄비",4000000,600000,0],
+    ["출장여비",8000000,2100000,0],
+    ["현지차량운행비",15000000,12600000,0],
+    ["현장운영경비",10000000,6700000,400000]
+  ]},
+  C: {label:"C 초기 정상", start:"2026-04", end:"2028-03", asof:"2026-11", rows:[
+    ["현장주재비",120000000,41000000,0],
+    ["현지사무원비",20000000,7000000,0],
+    ["도서인쇄비",4000000,1000000,0],
+    ["출장여비",8000000,2800000,0],
+    ["현지차량운행비",15000000,5200000,0],
+    ["현장운영경비",10000000,3300000,200000]
+  ]}
+};
+let site = "B";
+const SAMPLE = SITES.B.rows;
 let data = JSON.parse(JSON.stringify(SAMPLE));
 const $ = id => document.getElementById(id);
 const won = n => Math.round(n).toLocaleString("ko-KR");
@@ -198,7 +225,16 @@ document.addEventListener("click",ev=>{
   if(d!==undefined){ data.splice(+d,1); render(); }
 });
 $("add").onclick=()=>{data.push(["새 비목",0,0,0]);render();};
-$("reset").onclick=()=>{data=JSON.parse(JSON.stringify(SAMPLE));render();};
+function loadSite(k){
+  const s=SITES[k]; if(!s) return;
+  site=k;
+  $("start").value=s.start; $("end").value=s.end; $("asof").value=s.asof;
+  data=JSON.parse(JSON.stringify(s.rows));
+  document.querySelectorAll(".sites button").forEach(b=>b.classList.toggle("on", b.dataset.site===k));
+  render();
+}
+document.querySelectorAll(".sites button").forEach(b=>b.onclick=()=>loadSite(b.dataset.site));
+$("reset").onclick=()=>loadSite(site);
 $("csv").onchange=async ev=>{
   const f=ev.target.files[0]; if(!f) return;
   const text=(await f.text()).replace(/^\ufeff/,"");
