@@ -50,7 +50,13 @@
   .sites-t{font-size:13px;color:var(--sub);font-weight:700;margin-right:2px}
   .sites button{min-height:40px;padding:8px 14px;font-size:14px;font-weight:700}
   .sites button.on{background:#1f2328;color:#fff;border-color:#1f2328}
+  tr.has-rx td{border-bottom:none}
+  tr.rx td{text-align:left;white-space:normal;word-break:keep-all;color:#6b737c;font-size:12.5px;padding:0 8px 10px 16px}
   @media (max-width:640px){
+    tbody tr.has-rx{margin-bottom:0;border-bottom:none;border-radius:10px 10px 0 0}
+    tbody tr.rx{border-top:none;border-radius:0 0 10px 10px;margin-top:0;padding:0 10px 10px}
+    tbody tr.rx td{display:block;text-align:left;padding:2px 0 0;font-size:13px}
+    tbody tr.rx td::before{display:none}
     .sites-t{width:100%}
     .sites button{flex:1 1 0;padding:8px 6px}
     .hero .big{font-size:30px}
@@ -177,6 +183,12 @@ function judge(c,e,p){
   if(gap<=-5) return ["노랑","y"];
   return ["초록","g"];
 }
+function rxText(c,e,m,remain){
+  if(remain<=0) return "준공월입니다. 증빙 보완과 비목 조정 협의가 필요합니다.";
+  let t=`남은 ${remain}개월 동안 매달 약 ${man((c-e)/remain)}만원씩 집행·증빙하면 정상`;
+  if(m>0) t+=` / 증빙 ${man(m)}만원 보완 필요`;
+  return t;
+}
 function render(){
   const {p,total,el}=progress();
   $("prog").textContent=pct(p);
@@ -204,6 +216,13 @@ function render(){
       <td data-l="예상 반납" class="ret" title="미집행 예상 ${won(unspent)} + 증빙 미비 ${won(m)}">${won(ret)}</td>
       <td><button data-del="${i}" title="삭제">×</button></td>`;
     tb.appendChild(tr);
+    if(cls==="r"||cls==="y"){
+      tr.classList.add("has-rx");
+      const rx=document.createElement("tr");
+      rx.className="rx";
+      rx.innerHTML=`<td colspan="9">↳ ${rxText(c,e,m,total-el)}</td>`;
+      tb.appendChild(rx);
+    }
   });
   $("sumC").textContent=won(sc); $("sumE").textContent=won(se); $("sumM").textContent=won(sm);
   $("sumR").textContent= sc>0? pct(se/sc):"-";
